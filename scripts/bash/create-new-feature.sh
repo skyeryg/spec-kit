@@ -71,6 +71,20 @@ BRANCH_NAME=$(echo "$FEATURE_DESCRIPTION" | tr '[:upper:]' '[:lower:]' | sed 's/
 WORDS=$(echo "$BRANCH_NAME" | tr '-' '\n' | grep -v '^$' | head -3 | tr '\n' '-' | sed 's/-$//')
 BRANCH_NAME="${FEATURE_NUM}-${WORDS}"
 
+# Check if WORDS is empty and prompt user for a branch name
+if [ -z "$WORDS" ]; then
+    >&2 echo "Warning: Could not generate a valid branch name from the feature description."
+    >&2 echo "Please provide a branch name (alphanumeric characters, hyphens only):"
+    read -r USER_BRANCH_NAME
+    # Validate user input - only allow alphanumeric and hyphens
+    if [[ "$USER_BRANCH_NAME" =~ ^[a-zA-Z0-9\-]+$ ]] && [ -n "$USER_BRANCH_NAME" ]; then
+        BRANCH_NAME="${FEATURE_NUM}-${USER_BRANCH_NAME}"
+    else
+        >&2 echo "Error: Invalid branch name. Using feature number only."
+        BRANCH_NAME="${FEATURE_NUM}"
+    fi
+fi
+
 if [ "$HAS_GIT" = true ]; then
     git checkout -b "$BRANCH_NAME"
 else
